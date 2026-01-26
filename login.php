@@ -44,17 +44,17 @@ unset($_SESSION['error']);
               <div class="mb-3">
                 <label class="form-label">Username</label>
                 <input type="text" name="username" class="form-control"
-                  value="<?= htmlspecialchars($username_cookie) ?>" required>
+                  value="<?= htmlspecialchars($username_cookie) ?>" >
               </div>
 
               <div class="mb-3">
                 <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" required>
+                <input type="email" name="email" class="form-control" >
               </div>
 
               <div class="mb-3">
                 <label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control" required>
+                <input type="password" name="password" class="form-control" >
               </div>
 
               <div class="mb-3 form-check">
