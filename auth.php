@@ -2,6 +2,7 @@
 session_start();
 require 'includes/validation.php';
 
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: login.php");
     exit;
@@ -21,17 +22,21 @@ if ($password === '') $missing[] = "Password";
 
 if (!empty($missing)) {
     $_SESSION['error'] = implode(", ", $missing) . " is required";
+    $_SESSION['error_time'] = time();
     header("Location: login.php");
     exit;
 }
 
-
-if (!validateUsername($username) || !validateEmail($email) || !validatePassword($password)) {
-    $_SESSION['error'] = "Invalid username, password, email";
+if (
+    validateUsername($username) !== true ||
+    validateEmail($email) !== true ||
+    validatePassword($password) !== true
+) {
+    $_SESSION['error'] = "Invalid username, email or password format";
+    $_SESSION['error_time'] = time();
     header("Location: login.php");
     exit;
 }
-
 
 $users = [
     ["username" => "admin", "email" => "admin@example.com", "password" => "Admin@123", "theme" => "light"],
@@ -41,64 +46,47 @@ $users = [
 ];
 
 
-$userFound = false;
-$emailMatch = false;
-$passwordMatch = false;
-$userTheme = "light";
+$passwordUser = null;
 
 foreach ($users as $user) {
-
-  
-    if ($user['username'] === $username) {
-        $userFound = true;
-
-   
-        if ($user['email'] === $email) {
-            $emailMatch = true;
-
-            if ($user['password'] === $password) {
-                $passwordMatch = true;
-                $userTheme = $user['theme'];
-            }
-        }
-
-        break; 
+    if ($user['password'] === $password) {
+        $passwordUser = $user;
+        break;
     }
 }
 
+if ($passwordUser !== null) {
 
-if (!$userFound) {
-    $_SESSION['error'] = "Invalid username";
-    header("Location: login.php");
-    exit;
-}
+    if (
+        $passwordUser['username'] !== $username &&
+        $passwordUser['email'] !== $email
+    ) {
+        $_SESSION['error'] = "Invalid username and email";
+    } elseif ($passwordUser['username'] !== $username) {
+        $_SESSION['error'] = "Invalid username";
+        
+    } elseif ($passwordUser['email'] !== $email) {
+        $_SESSION['error'] = "Invalid email";
+    } else {
+        
+        $_SESSION['username'] = $passwordUser['username'];
+        $_SESSION['email']    = $passwordUser['email'];
+        $_SESSION['theme']    = $passwordUser['theme'];
 
-if (!$emailMatch) {
-    $_SESSION['error'] = "Invalid email";
-    header("Location: login.php");
-    exit;
-}
+        if ($remember) {
+            setcookie("remember_username", $passwordUser['username'], time() + 60);
+            setcookie("user_theme", $passwordUser['theme'], time() + 60);
+        }
 
-if (!$passwordMatch) {
-    $_SESSION['error'] = "Invalid password";
-    header("Location: login.php");
-    exit;
-}
+        header("Location: dashboard.php");
+        exit;
+    }
 
-
-
-$_SESSION['username'] = $username;
-$_SESSION['email']    = $email;
-$_SESSION['theme']    = $userTheme;
-
-
-if ($remember) {
-    setcookie("remember_username", $username, time() + 60);
-    setcookie("user_theme", $userTheme, time() + 60);
 } else {
-    setcookie("remember_username", "", time() - 3600);
-    setcookie("user_theme", $userTheme, time() + 60);
+    $_SESSION['error'] = "Invalid password";
 }
 
-header("Location: dashboard.php");
+
+$_SESSION['error_time'] = time();
+header("Location: login.php");
 exit;

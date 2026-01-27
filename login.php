@@ -1,6 +1,7 @@
 <?php
 session_start();
 
+
 $username_cookie = isset($_COOKIE['remember_username']) ? $_COOKIE['remember_username'] : '';
 $theme_cookie = isset($_COOKIE['user_theme']) ? $_COOKIE['user_theme'] : 'light';
 
